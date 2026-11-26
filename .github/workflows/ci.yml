@@ -1,0 +1,43 @@
+name: CIA Career Intelligence CI
+
+on:
+  push:
+    branches: [main, "feat/cynaris-*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: curl, json, mbstring
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Python Pipeline Checks
+        run: |
+          python scripts/docling_resume_ats.py --applicant-id CYN-2026-FS-0129 --json
+          python scripts/chromadb_intern_memory.py --action profile --candidate-id CYN-2026-FS-0129
+
+      - name: Run PHP CLI Verification Suites (Week 7 + Week 8)
+        run: |
+          php cli_test_cia.php
+          php cli_test_w7d2.php
+          php cli_test_w7d3.php
+          php cli_test_w7d4.php
+          php cli_test_w7d5.php
+          php cli_test_w8d1.php
+          php cli_test_w8d2.php
+          php cli_test_w8d3.php
+          php cli_test_w8d4.php
+          php cli_test_w8d5.php

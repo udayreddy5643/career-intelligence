@@ -17,4 +17,6 @@ storage/chromadb/*.json
 storage/applicants/*.json
 storage/readiness/*.json
 storage/reports/*.json
+scripts/__pycache__/
+*.pyc
 
