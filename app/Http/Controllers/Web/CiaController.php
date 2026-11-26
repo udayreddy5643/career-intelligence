@@ -24,6 +24,9 @@ if (!class_exists(\App\Services\ResumeIntelligenceService::class, false) && file
 if (!class_exists(\App\Services\ReadinessScoringService::class, false) && file_exists(dirname(__DIR__, 2) . '/../Services/ReadinessScoringService.php')) {
     require_once dirname(__DIR__, 2) . '/../Services/ReadinessScoringService.php';
 }
+if (!class_exists(\App\Services\CareerReportService::class, false) && file_exists(dirname(__DIR__, 2) . '/../Services/CareerReportService.php')) {
+    require_once dirname(__DIR__, 2) . '/../Services/CareerReportService.php';
+}
 
 use App\Services\CiaService;
 use App\Services\SkillGapRagService;
@@ -32,6 +35,7 @@ use App\Services\InternshipMatchingService;
 use App\Services\LearningPathService;
 use App\Services\ResumeIntelligenceService;
 use App\Services\ReadinessScoringService;
+use App\Services\CareerReportService;
 
 /**
  * CIA Controller — Career Intelligence Agent Web & API Controller
@@ -52,6 +56,7 @@ class CiaController
     protected LearningPathService $learningPathService;
     protected ResumeIntelligenceService $resumeIntelligenceService;
     protected ReadinessScoringService $readinessScoringService;
+    protected CareerReportService $careerReportService;
 
     public function __construct(
         ?CiaService $ciaService = null,
@@ -60,7 +65,8 @@ class CiaController
         ?InternshipMatchingService $internshipMatchingService = null,
         ?LearningPathService $learningPathService = null,
         ?ResumeIntelligenceService $resumeIntelligenceService = null,
-        ?ReadinessScoringService $readinessScoringService = null
+        ?ReadinessScoringService $readinessScoringService = null,
+        ?CareerReportService $careerReportService = null
     ) {
         $this->ciaService = $ciaService ?: new CiaService();
         $this->skillGapRagService = $skillGapRagService ?: new SkillGapRagService($this->ciaService);
@@ -69,6 +75,7 @@ class CiaController
         $this->learningPathService = $learningPathService ?: new LearningPathService($this->ciaService);
         $this->resumeIntelligenceService = $resumeIntelligenceService ?: new ResumeIntelligenceService();
         $this->readinessScoringService = $readinessScoringService ?: new ReadinessScoringService($this->ciaService);
+        $this->careerReportService = $careerReportService ?: new CareerReportService($this->ciaService, $this->readinessScoringService);
     }
 
     /**
@@ -519,5 +526,58 @@ class CiaController
         }
 
         return $csv;
+    }
+
+    /**
+     * API Contract: Week 8 Day 3 — Career Intelligence Report (6 Archetypes + Employability Score)
+     * Endpoint: POST /candidate/cia/career/report
+     *
+     * @param mixed $request
+     * @return array
+     */
+    public function careerReport($request = null): array
+    {
+        $data = [];
+        if (is_object($request) && method_exists($request, 'all')) {
+            $data = $request->all();
+        } elseif (is_array($request)) {
+            $data = $request;
+        } else {
+            $rawInput = file_get_contents('php://input');
+            $data = json_decode($rawInput, true) ?: $_POST;
+        }
+
+        $candidateId = $data['candidate_id'] ?? 'CYN-2026-FS-0129';
+        $forceFallback = filter_var($data['force_fallback'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        return $this->careerReportService->generateReport($candidateId, $data, $forceFallback);
+    }
+
+    /**
+     * API Contract: Export Career Intelligence Report as PDF (Dompdf / PDF 1.4)
+     * Endpoint: GET /candidate/cia/career/report/pdf
+     *
+     * @param mixed $request
+     * @return mixed
+     */
+    public function exportCareerReportPdf($request = null)
+    {
+        $candidateId = 'CYN-2026-FS-0129';
+        if (is_object($request) && method_exists($request, 'input')) {
+            $candidateId = $request->input('candidate_id', $candidateId);
+        } elseif (is_array($request) && !empty($request['candidate_id'])) {
+            $candidateId = $request['candidate_id'];
+        }
+
+        $pdf = $this->careerReportService->exportPdf($candidateId);
+
+        if (function_exists('response')) {
+            return response($pdf, 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="career_intelligence_report.pdf"',
+            ]);
+        }
+
+        return $pdf;
     }
 }

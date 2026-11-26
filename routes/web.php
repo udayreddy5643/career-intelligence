@@ -41,6 +41,10 @@ Route::prefix('candidate')->name('candidate.')->group(function () {
     Route::post('/cia/career/readiness', [CiaController::class, 'readinessScore'])->name('cia.career.readiness');
     Route::get('/cia/readiness/roster', [CiaController::class, 'readinessRoster'])->name('cia.readiness.roster');
     Route::get('/cia/readiness/export-csv', [CiaController::class, 'exportReadinessCsv'])->name('cia.readiness.export-csv');
+
+    // Week 8 Day 3: Career Intelligence Report (Archetype Map + Employability Score + PDF)
+    Route::post('/cia/career/report', [CiaController::class, 'careerReport'])->name('cia.career.report');
+    Route::get('/cia/career/report/pdf', [CiaController::class, 'exportCareerReportPdf'])->name('cia.career.report.pdf');
 });
 
 /*
@@ -74,4 +78,8 @@ Route::prefix('api/cia')->name('api.cia.')->group(function () {
     Route::post('/readiness', [CiaController::class, 'readinessScore'])->name('readiness');
     Route::get('/readiness/roster', [CiaController::class, 'readinessRoster'])->name('readiness.roster');
     Route::get('/readiness/export-csv', [CiaController::class, 'exportReadinessCsv'])->name('readiness.export-csv');
+
+    // Career Intelligence Report & PDF Export Endpoints
+    Route::post('/report', [CiaController::class, 'careerReport'])->name('report');
+    Route::get('/report/pdf', [CiaController::class, 'exportCareerReportPdf'])->name('report.pdf');
 });
