@@ -714,6 +714,83 @@ timeline
                     </div>
                 </div>
 
+                <!-- Module 5: Resume Intelligence — Docling + Groq ATS Scoring Card -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fas fa-file-invoice text-emerald-600"></i>Module 5: Resume Intelligence — Docling + Groq ATS Scoring
+                            </h2>
+                            <p class="text-xs text-slate-500">Parses resume sections via <strong>Docling</strong>, scores ATS readiness, and persists <code>ai_resume_summary</code> via <strong>Groq (llama-3.3-70b-versatile)</strong> with <strong>OpenRouter</strong> fallback.</p>
+                        </div>
+                        <button type="button" onclick="runGenerateResumeSummary()" id="genResumeSummaryBtn" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3.5 rounded-lg shadow-sm transition-all flex items-center gap-1.5">
+                            <i class="fas fa-wand-magic-sparkles"></i>Generate AI Summary
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Applicant ID</label>
+                            <input type="text" id="resumeApplicantId" value="{{ $candidate['candidate_id'] ?? 'CYN-2026-FS-0129' }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Target Role</label>
+                            <input type="text" id="resumeTargetRole" value="{{ $candidate['target_role'] ?? 'Full Stack Software Engineer' }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Resume Content (Docling Input)</label>
+                        <textarea id="resumeInputText" rows="4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Paste candidate resume text or leave default profile..."></textarea>
+                    </div>
+
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
+                            <input type="checkbox" id="simulateBothFailToggle" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                            <span>Simulate Both Providers Fail (Verify Error Handling)</span>
+                        </label>
+                        <span id="resumeProviderBadge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+                    </div>
+
+                    <!-- User-Friendly Error Banner (when both Groq & OpenRouter fail) -->
+                    <div id="resumeSummaryErrorBanner" class="hidden mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5">
+                        <i class="fas fa-triangle-exclamation text-rose-600 mt-0.5"></i>
+                        <div>
+                            <p class="font-bold">AI Summary Generation Unavailable</p>
+                            <p id="resumeSummaryErrorMessage" class="mt-0.5 text-rose-700"></p>
+                        </div>
+                    </div>
+
+                    <!-- ATS Score & Persisted `ai_resume_summary` Output -->
+                    <div id="resumeSummaryResultPanel" class="hidden mt-4 space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                                <span class="text-[10px] font-bold text-slate-500 uppercase block">ATS Score</span>
+                                <span id="atsScoreValue" class="text-xl font-extrabold text-emerald-600">--/100</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                                <span class="text-[10px] font-bold text-slate-500 uppercase block">Keyword Match</span>
+                                <span id="atsKeywordPctValue" class="text-xl font-extrabold text-indigo-600">--%</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                                <span class="text-[10px] font-bold text-slate-500 uppercase block">Sections</span>
+                                <span id="atsSectionsValue" class="text-xl font-extrabold text-slate-800">--/5</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                                <span class="text-[10px] font-bold text-slate-500 uppercase block">Persisted Field</span>
+                                <span class="text-xs font-mono font-bold text-emerald-700 mt-1 block">ai_resume_summary</span>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                <i class="fas fa-sparkles text-emerald-600"></i>AI Resume Summary (<code>ai_resume_summary</code>)
+                            </h3>
+                            <div id="aiResumeSummaryOutput" class="prose text-xs text-slate-700 whitespace-pre-line"></div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- CIA Interaction Audit Log (for Lesson Checklist) -->
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
                     <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center justify-between">
@@ -750,7 +827,7 @@ timeline
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
         <p>Cynaris Solutions • Full Stack Development Internship • Project 4: CIA Career Intelligence</p>
-        <p class="mt-1">Candidate: Uday Reddy (<code>udayreddy5643</code>) • Branch: <code>feat/cynaris-w7d5-uday-b</code></p>
+        <p class="mt-1">Candidate: Uday Reddy (<code>udayreddy5643</code>) • Branch: <code>feat/cynaris-w8d1-uday-b</code></p>
     </footer>
 
     <!-- Client-Side Controller JavaScript -->
@@ -1637,6 +1714,91 @@ timeline
                     }
                 ]
             };
+        }
+
+        async function runGenerateResumeSummary() {
+            const applicantId = document.getElementById('resumeApplicantId').value.trim() || 'CYN-2026-FS-0129';
+            const targetRole = document.getElementById('resumeTargetRole').value.trim() || 'Full Stack Software Engineer';
+            const resumeText = document.getElementById('resumeInputText').value.trim();
+            const forceFallback = document.getElementById('forceFallbackToggle')?.checked || false;
+            const simulateBothFail = document.getElementById('simulateBothFailToggle')?.checked || false;
+
+            const btn = document.getElementById('genResumeSummaryBtn');
+            const errBanner = document.getElementById('resumeSummaryErrorBanner');
+            const errMessage = document.getElementById('resumeSummaryErrorMessage');
+            const resultPanel = document.getElementById('resumeSummaryResultPanel');
+            const providerBadge = document.getElementById('resumeProviderBadge');
+            const originalHtml = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scoring & Summarizing...';
+            errBanner.classList.add('hidden');
+
+            try {
+                const res = await fetch('/candidate/cia/career/resume-summary', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        applicant_id: applicantId,
+                        target_role: targetRole,
+                        resume_text: resumeText || null,
+                        force_fallback: forceFallback,
+                        simulate_both_fail: simulateBothFail
+                    })
+                });
+
+                const data = await res.json();
+                renderResumeSummaryOutput(data);
+
+                logInteraction({
+                    provider: data.provider || 'Groq / OpenRouter Failover',
+                    model: data.model || 'llama-3.3-70b-versatile',
+                    mode_name: 'Module 5: Resume Intelligence (Docling + ATS)',
+                    latency_ms: data.latency_ms || 0,
+                    fallback_triggered: data.fallback_triggered || forceFallback
+                }, 'Generate AI Resume Summary');
+            } catch (err) {
+                errBanner.classList.remove('hidden');
+                errMessage.textContent = 'Unable to reach the Resume Intelligence API. Please check your connection and try again.';
+                resultPanel.classList.add('hidden');
+                providerBadge.classList.add('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        function renderResumeSummaryOutput(data) {
+            const errBanner = document.getElementById('resumeSummaryErrorBanner');
+            const errMessage = document.getElementById('resumeSummaryErrorMessage');
+            const resultPanel = document.getElementById('resumeSummaryResultPanel');
+            const providerBadge = document.getElementById('resumeProviderBadge');
+
+            if (data.ats) {
+                document.getElementById('atsScoreValue').textContent = `${data.ats.ats_score}/100`;
+                document.getElementById('atsKeywordPctValue').textContent = `${data.ats.keyword_match_pct}%`;
+                document.getElementById('atsSectionsValue').textContent = `${data.ats.sections_detected}/5`;
+            }
+
+            if (data.status === 'error') {
+                errBanner.classList.remove('hidden');
+                errMessage.textContent = data.error || 'Both AI providers failed to respond. Please try again shortly.';
+                resultPanel.classList.add('hidden');
+                providerBadge.classList.add('hidden');
+                return;
+            }
+
+            errBanner.classList.add('hidden');
+            resultPanel.classList.remove('hidden');
+            providerBadge.classList.remove('hidden');
+            providerBadge.textContent = `${data.provider} (${data.model})${data.fallback_triggered ? ' • Fallback Active' : ''}`;
+
+            const outputEl = document.getElementById('aiResumeSummaryOutput');
+            if (window.marked && data.ai_resume_summary) {
+                outputEl.innerHTML = window.marked.parse(data.ai_resume_summary);
+            } else {
+                outputEl.textContent = data.ai_resume_summary || '';
+            }
         }
 
         // Initialize radar chart on load
