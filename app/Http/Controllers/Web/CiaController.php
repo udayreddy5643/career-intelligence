@@ -27,6 +27,9 @@ if (!class_exists(\App\Services\ReadinessScoringService::class, false) && file_e
 if (!class_exists(\App\Services\CareerReportService::class, false) && file_exists(dirname(__DIR__, 2) . '/../Services/CareerReportService.php')) {
     require_once dirname(__DIR__, 2) . '/../Services/CareerReportService.php';
 }
+if (!class_exists(\App\Services\InternMemoryService::class, false) && file_exists(dirname(__DIR__, 2) . '/../Services/InternMemoryService.php')) {
+    require_once dirname(__DIR__, 2) . '/../Services/InternMemoryService.php';
+}
 
 use App\Services\CiaService;
 use App\Services\SkillGapRagService;
@@ -36,6 +39,7 @@ use App\Services\LearningPathService;
 use App\Services\ResumeIntelligenceService;
 use App\Services\ReadinessScoringService;
 use App\Services\CareerReportService;
+use App\Services\InternMemoryService;
 
 /**
  * CIA Controller — Career Intelligence Agent Web & API Controller
@@ -57,6 +61,7 @@ class CiaController
     protected ResumeIntelligenceService $resumeIntelligenceService;
     protected ReadinessScoringService $readinessScoringService;
     protected CareerReportService $careerReportService;
+    protected InternMemoryService $internMemoryService;
 
     public function __construct(
         ?CiaService $ciaService = null,
@@ -66,7 +71,8 @@ class CiaController
         ?LearningPathService $learningPathService = null,
         ?ResumeIntelligenceService $resumeIntelligenceService = null,
         ?ReadinessScoringService $readinessScoringService = null,
-        ?CareerReportService $careerReportService = null
+        ?CareerReportService $careerReportService = null,
+        ?InternMemoryService $internMemoryService = null
     ) {
         $this->ciaService = $ciaService ?: new CiaService();
         $this->skillGapRagService = $skillGapRagService ?: new SkillGapRagService($this->ciaService);
@@ -76,6 +82,7 @@ class CiaController
         $this->resumeIntelligenceService = $resumeIntelligenceService ?: new ResumeIntelligenceService();
         $this->readinessScoringService = $readinessScoringService ?: new ReadinessScoringService($this->ciaService);
         $this->careerReportService = $careerReportService ?: new CareerReportService($this->ciaService, $this->readinessScoringService);
+        $this->internMemoryService = $internMemoryService ?: new InternMemoryService($this->ciaService);
     }
 
     /**
@@ -579,5 +586,80 @@ class CiaController
         }
 
         return $pdf;
+    }
+
+    /**
+     * API Contract: Week 8 Day 4 — Upsert Persistent Intern Memory in ChromaDB
+     * Endpoint: POST /candidate/cia/memory/upsert
+     *
+     * @param mixed $request
+     * @return array
+     */
+    public function memoryUpsert($request = null): array
+    {
+        $data = [];
+        if (is_object($request) && method_exists($request, 'all')) {
+            $data = $request->all();
+        } elseif (is_array($request)) {
+            $data = $request;
+        } else {
+            $rawInput = file_get_contents('php://input');
+            $data = json_decode($rawInput, true) ?: $_POST;
+        }
+
+        $candidateId = $data['candidate_id'] ?? 'CYN-2026-FS-0129';
+        $eventType = $data['event_type'] ?? 'progress_update';
+        $content = $data['content'] ?? '';
+        $skills = is_array($data['skills'] ?? null)
+            ? $data['skills']
+            : array_filter(array_map('trim', explode(',', (string) ($data['skills'] ?? ''))));
+
+        return $this->internMemoryService->upsertMemory($candidateId, $eventType, $content, $skills);
+    }
+
+    /**
+     * API Contract: Week 8 Day 4 — Semantic Query over Persistent Intern Memory
+     * Endpoint: POST /candidate/cia/memory/query
+     *
+     * @param mixed $request
+     * @return array
+     */
+    public function memoryQuery($request = null): array
+    {
+        $data = [];
+        if (is_object($request) && method_exists($request, 'all')) {
+            $data = $request->all();
+        } elseif (is_array($request)) {
+            $data = $request;
+        } else {
+            $rawInput = file_get_contents('php://input');
+            $data = json_decode($rawInput, true) ?: $_POST;
+        }
+
+        $candidateId = $data['candidate_id'] ?? 'CYN-2026-FS-0129';
+        $query = $data['query'] ?? '';
+        $topK = isset($data['top_k']) ? (int) $data['top_k'] : 5;
+        $forceFallback = filter_var($data['force_fallback'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        return $this->internMemoryService->queryMemory($candidateId, $query, $topK, $forceFallback);
+    }
+
+    /**
+     * API Contract: Week 8 Day 4 — Retrieve Full Persistent Intern Profile Timeline
+     * Endpoint: GET /candidate/cia/memory/profile
+     *
+     * @param mixed $request
+     * @return array
+     */
+    public function memoryProfile($request = null): array
+    {
+        $candidateId = 'CYN-2026-FS-0129';
+        if (is_object($request) && method_exists($request, 'input')) {
+            $candidateId = $request->input('candidate_id', $candidateId);
+        } elseif (is_array($request) && !empty($request['candidate_id'])) {
+            $candidateId = $request['candidate_id'];
+        }
+
+        return $this->internMemoryService->getProfileHistory($candidateId);
     }
 }

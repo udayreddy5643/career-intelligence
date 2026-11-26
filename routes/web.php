@@ -45,6 +45,11 @@ Route::prefix('candidate')->name('candidate.')->group(function () {
     // Week 8 Day 3: Career Intelligence Report (Archetype Map + Employability Score + PDF)
     Route::post('/cia/career/report', [CiaController::class, 'careerReport'])->name('cia.career.report');
     Route::get('/cia/career/report/pdf', [CiaController::class, 'exportCareerReportPdf'])->name('cia.career.report.pdf');
+
+    // Week 8 Day 4: CIA Memory Layer — ChromaDB Persistent Intern Profile
+    Route::post('/cia/memory/upsert', [CiaController::class, 'memoryUpsert'])->name('cia.memory.upsert');
+    Route::post('/cia/memory/query', [CiaController::class, 'memoryQuery'])->name('cia.memory.query');
+    Route::get('/cia/memory/profile', [CiaController::class, 'memoryProfile'])->name('cia.memory.profile');
 });
 
 /*
@@ -82,4 +87,9 @@ Route::prefix('api/cia')->name('api.cia.')->group(function () {
     // Career Intelligence Report & PDF Export Endpoints
     Route::post('/report', [CiaController::class, 'careerReport'])->name('report');
     Route::get('/report/pdf', [CiaController::class, 'exportCareerReportPdf'])->name('report.pdf');
+
+    // ChromaDB Persistent Intern Memory Layer Endpoints
+    Route::post('/memory/upsert', [CiaController::class, 'memoryUpsert'])->name('memory.upsert');
+    Route::post('/memory/query', [CiaController::class, 'memoryQuery'])->name('memory.query');
+    Route::get('/memory/profile', [CiaController::class, 'memoryProfile'])->name('memory.profile');
 });
