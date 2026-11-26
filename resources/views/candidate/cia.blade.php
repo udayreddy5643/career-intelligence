@@ -791,6 +791,102 @@ timeline
                     </div>
                 </div>
 
+                <!-- Module 6 & 7: Placement Readiness Score + Interview Readiness Score Card -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fas fa-award text-amber-500"></i>Module 6 &amp; 7: Placement &amp; Interview Readiness Scores
+                            </h2>
+                            <p class="text-xs text-slate-500">Weighted 0–100 scoring with <strong>A/B/C/D</strong> letter grades, AI-generated Top 3 actions, and Admin CSV export.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="switchReadinessView('student')" id="readinessStudentTabBtn" class="text-xs font-bold bg-indigo-600 text-white py-1.5 px-3 rounded-lg transition-all">Student View</button>
+                            <button type="button" onclick="switchReadinessView('admin')" id="readinessAdminTabBtn" class="text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 py-1.5 px-3 rounded-lg transition-all">Admin View</button>
+                        </div>
+                    </div>
+
+                    <!-- Student View -->
+                    <div id="readinessStudentPanel" class="mt-4 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs text-slate-600">Candidate: <strong class="text-slate-900">{{ $candidate['name'] ?? 'Uday Reddy' }}</strong> ({{ $candidate['candidate_id'] ?? 'CYN-2026-FS-0129' }})</span>
+                            <button type="button" onclick="runCalculateReadinessScores()" id="calcReadinessBtn" class="text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white py-2 px-3.5 rounded-lg shadow-sm transition-all flex items-center gap-1.5">
+                                <i class="fas fa-calculator"></i>Calculate Readiness &amp; Top 3 Actions
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Placement Readiness Card -->
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Placement Readiness</h3>
+                                    <span id="placementGradeBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Grade A</span>
+                                </div>
+                                <div id="placementScoreValue" class="text-2xl font-extrabold text-indigo-700">92.4 / 100</div>
+                                <ul id="placementBreakdownList" class="text-[11px] text-slate-600 space-y-1">
+                                    <li>• Project Completion (40%): <strong>92%</strong></li>
+                                    <li>• Assessment Scores (30%): <strong>94%</strong></li>
+                                    <li>• CIA Usage Hours (10%): <strong>18 hrs (90%)</strong></li>
+                                    <li>• Documentation Quality (20%): <strong>95%</strong></li>
+                                </ul>
+                            </div>
+
+                            <!-- Interview Readiness Card -->
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Interview Readiness</h3>
+                                    <span id="interviewGradeBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Grade A</span>
+                                </div>
+                                <div id="interviewScoreValue" class="text-2xl font-extrabold text-purple-700">90.8 / 100</div>
+                                <ul id="interviewBreakdownList" class="text-[11px] text-slate-600 space-y-1">
+                                    <li>• Viva Scores (40%): <strong>90%</strong></li>
+                                    <li>• Code Review Scores (30%): <strong>92%</strong></li>
+                                    <li>• Demo Communication Clarity (20%): <strong>88%</strong></li>
+                                    <li>• Git Workflow Quality (10%): <strong>96%</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Top 3 AI-Generated Improvement Actions -->
+                        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                            <h3 class="text-xs font-bold text-amber-900 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                <i class="fas fa-lightbulb text-amber-600"></i>Top 3 AI-Generated Improvement Actions
+                            </h3>
+                            <ol id="readinessTop3Actions" class="list-decimal pl-5 text-xs text-slate-700 space-y-1">
+                                <li>Log 2+ additional hours in CIA Code &amp; Mentor Modes to reach the 20-hour internship benchmark.</li>
+                                <li>Practice 3-minute architecture walkthroughs to push demo communication clarity above 90%.</li>
+                                <li>Rehearse Viva Voce answers covering LLM failover, MariaDB EXPLAIN indexing, and Docling ATS grounding.</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <!-- Admin View -->
+                    <div id="readinessAdminPanel" class="hidden mt-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs text-slate-600">Cohort Overview — All Interns</span>
+                            <button type="button" onclick="exportReadinessCsv()" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-3 rounded-lg shadow-sm transition-all flex items-center gap-1.5">
+                                <i class="fas fa-file-csv"></i>Export as CSV
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs text-slate-600">
+                                <thead class="bg-slate-50 text-slate-800 font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-2 px-3">Intern ID</th>
+                                        <th class="py-2 px-3">Name</th>
+                                        <th class="py-2 px-3">Track</th>
+                                        <th class="py-2 px-3">Placement Score</th>
+                                        <th class="py-2 px-3">Interview Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminReadinessTbody" class="divide-y divide-slate-100">
+                                    <tr><td colspan="5" class="py-3 text-center text-slate-400">Loading cohort readiness table...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- CIA Interaction Audit Log (for Lesson Checklist) -->
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
                     <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center justify-between">
@@ -827,7 +923,7 @@ timeline
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
         <p>Cynaris Solutions • Full Stack Development Internship • Project 4: CIA Career Intelligence</p>
-        <p class="mt-1">Candidate: Uday Reddy (<code>udayreddy5643</code>) • Branch: <code>feat/cynaris-w8d1-uday-b</code></p>
+        <p class="mt-1">Candidate: Uday Reddy (<code>udayreddy5643</code>) • Branch: <code>feat/cynaris-w8d2-uday-b</code></p>
     </footer>
 
     <!-- Client-Side Controller JavaScript -->
@@ -1799,6 +1895,93 @@ timeline
             } else {
                 outputEl.textContent = data.ai_resume_summary || '';
             }
+        }
+
+        function switchReadinessView(view) {
+            const studentPanel = document.getElementById('readinessStudentPanel');
+            const adminPanel = document.getElementById('readinessAdminPanel');
+            const studentBtn = document.getElementById('readinessStudentTabBtn');
+            const adminBtn = document.getElementById('readinessAdminTabBtn');
+
+            if (view === 'admin') {
+                studentPanel.classList.add('hidden');
+                adminPanel.classList.remove('hidden');
+                adminBtn.className = 'text-xs font-bold bg-indigo-600 text-white py-1.5 px-3 rounded-lg transition-all';
+                studentBtn.className = 'text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 py-1.5 px-3 rounded-lg transition-all';
+                loadAdminReadinessRoster();
+            } else {
+                adminPanel.classList.add('hidden');
+                studentPanel.classList.remove('hidden');
+                studentBtn.className = 'text-xs font-bold bg-indigo-600 text-white py-1.5 px-3 rounded-lg transition-all';
+                adminBtn.className = 'text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 py-1.5 px-3 rounded-lg transition-all';
+            }
+        }
+
+        async function runCalculateReadinessScores() {
+            const btn = document.getElementById('calcReadinessBtn');
+            const forceFallback = document.getElementById('forceFallbackToggle')?.checked || false;
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculating...';
+
+            try {
+                const res = await fetch('/candidate/cia/career/readiness', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        candidate_id: 'CYN-2026-FS-0129',
+                        force_fallback: forceFallback
+                    })
+                });
+                const data = await res.json();
+                if (data.placement_readiness && data.interview_readiness) {
+                    const p = data.placement_readiness;
+                    const i = data.interview_readiness;
+                    document.getElementById('placementScoreValue').textContent = `${p.score} / 100`;
+                    document.getElementById('placementGradeBadge').textContent = `Grade ${p.grade}`;
+                    document.getElementById('interviewScoreValue').textContent = `${i.score} / 100`;
+                    document.getElementById('interviewGradeBadge').textContent = `Grade ${i.grade}`;
+
+                    if (Array.isArray(data.top_3_actions) && data.top_3_actions.length > 0) {
+                        document.getElementById('readinessTop3Actions').innerHTML = data.top_3_actions
+                            .map(a => `<li>${a}</li>`).join('');
+                    }
+                }
+                logInteraction({
+                    provider: data.provider || 'Groq / OpenRouter',
+                    model: data.model || 'llama-3.3-70b-versatile',
+                    mode_name: 'Module 6 & 7: Readiness Scoring',
+                    latency_ms: data.latency_ms || 0,
+                    fallback_triggered: data.fallback_triggered || forceFallback
+                }, 'Calculate Placement & Interview Readiness');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        async function loadAdminReadinessRoster() {
+            const tbody = document.getElementById('adminReadinessTbody');
+            try {
+                const res = await fetch('/candidate/cia/readiness/roster');
+                const data = await res.json();
+                const interns = data.interns || [];
+                tbody.innerHTML = interns.map(row => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3 font-mono text-[11px]">${row.candidate_id}</td>
+                        <td class="py-2 px-3 font-semibold text-slate-900">${row.candidate_name}</td>
+                        <td class="py-2 px-3">${row.track}</td>
+                        <td class="py-2 px-3 font-bold text-indigo-700">${row.placement_readiness.score} (${row.placement_readiness.grade})</td>
+                        <td class="py-2 px-3 font-bold text-purple-700">${row.interview_readiness.score} (${row.interview_readiness.grade})</td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-3 text-center text-rose-500">Failed to load cohort roster.</td></tr>';
+            }
+        }
+
+        function exportReadinessCsv() {
+            window.location.href = '/candidate/cia/readiness/export-csv';
         }
 
         // Initialize radar chart on load
