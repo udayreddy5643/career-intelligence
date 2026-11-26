@@ -33,6 +33,9 @@ Route::prefix('candidate')->name('candidate.')->group(function () {
 
     // Week 7 Day 5: Module 4 Learning Path Generator (LangGraph Workflow)
     Route::post('/cia/career/learning-path', [CiaController::class, 'learningPath'])->name('cia.career.learning-path');
+
+    // Week 8 Day 1: Module 5 Resume Intelligence (Docling + Groq ATS Scoring)
+    Route::post('/cia/career/resume-summary', [CiaController::class, 'resumeSummary'])->name('cia.career.resume-summary');
 });
 
 /*
@@ -58,4 +61,7 @@ Route::prefix('api/cia')->name('api.cia.')->group(function () {
 
     // LangGraph 8-Week Learning Path Generator Endpoint
     Route::post('/learning-path', [CiaController::class, 'learningPath'])->name('learning-path');
+
+    // Docling + Groq ATS Resume Summary Endpoint
+    Route::post('/resume-summary', [CiaController::class, 'resumeSummary'])->name('resume-summary');
 });

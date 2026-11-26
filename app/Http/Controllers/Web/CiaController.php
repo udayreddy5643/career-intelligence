@@ -18,12 +18,16 @@ if (!class_exists(\App\Services\InternshipMatchingService::class, false) && file
 if (!class_exists(\App\Services\LearningPathService::class, false) && file_exists(dirname(__DIR__, 2) . '/../Services/LearningPathService.php')) {
     require_once dirname(__DIR__, 2) . '/../Services/LearningPathService.php';
 }
+if (!class_exists(\App\Services\ResumeIntelligenceService::class, false) && file_exists(dirname(__DIR__, 2) . '/../Services/ResumeIntelligenceService.php')) {
+    require_once dirname(__DIR__, 2) . '/../Services/ResumeIntelligenceService.php';
+}
 
 use App\Services\CiaService;
 use App\Services\SkillGapRagService;
 use App\Services\CareerAdvisorCrewService;
 use App\Services\InternshipMatchingService;
 use App\Services\LearningPathService;
+use App\Services\ResumeIntelligenceService;
 
 /**
  * CIA Controller — Career Intelligence Agent Web & API Controller
@@ -42,19 +46,22 @@ class CiaController
     protected CareerAdvisorCrewService $careerAdvisorCrewService;
     protected InternshipMatchingService $internshipMatchingService;
     protected LearningPathService $learningPathService;
+    protected ResumeIntelligenceService $resumeIntelligenceService;
 
     public function __construct(
         ?CiaService $ciaService = null,
         ?SkillGapRagService $skillGapRagService = null,
         ?CareerAdvisorCrewService $careerAdvisorCrewService = null,
         ?InternshipMatchingService $internshipMatchingService = null,
-        ?LearningPathService $learningPathService = null
+        ?LearningPathService $learningPathService = null,
+        ?ResumeIntelligenceService $resumeIntelligenceService = null
     ) {
         $this->ciaService = $ciaService ?: new CiaService();
         $this->skillGapRagService = $skillGapRagService ?: new SkillGapRagService($this->ciaService);
         $this->careerAdvisorCrewService = $careerAdvisorCrewService ?: new CareerAdvisorCrewService($this->ciaService);
         $this->internshipMatchingService = $internshipMatchingService ?: new InternshipMatchingService($this->ciaService);
         $this->learningPathService = $learningPathService ?: new LearningPathService($this->ciaService);
+        $this->resumeIntelligenceService = $resumeIntelligenceService ?: new ResumeIntelligenceService();
     }
 
     /**
@@ -406,6 +413,44 @@ class CiaController
             $candidateId,
             $targetRole,
             $forceFallback
+        );
+    }
+
+    /**
+     * API Contract: Module 5 — Resume Intelligence (Docling + Groq ATS Scoring)
+     * Endpoint: POST /candidate/cia/career/resume-summary
+     *
+     * Parses applicant resume with Docling, computes ATS score, calls Groq
+     * (llama-3.3-70b-versatile) with OpenRouter fallback, and stores result in
+     * the applicant's `ai_resume_summary` Long Text field.
+     *
+     * @param mixed $request
+     * @return array
+     */
+    public function resumeSummary($request = null): array
+    {
+        $data = [];
+        if (is_object($request) && method_exists($request, 'all')) {
+            $data = $request->all();
+        } elseif (is_array($request)) {
+            $data = $request;
+        } else {
+            $rawInput = file_get_contents('php://input');
+            $data = json_decode($rawInput, true) ?: $_POST;
+        }
+
+        $applicantId = $data['applicant_id'] ?? ($data['candidate_id'] ?? 'CYN-2026-FS-0129');
+        $targetRole = $data['target_role'] ?? 'Full Stack Software Engineer';
+        $resumeText = $data['resume_text'] ?? null;
+        $forceFallback = filter_var($data['force_fallback'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $simulateBothFail = filter_var($data['simulate_both_fail'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        return $this->resumeIntelligenceService->generateResumeSummary(
+            $applicantId,
+            $resumeText,
+            $targetRole,
+            $forceFallback,
+            $simulateBothFail
         );
     }
 }
