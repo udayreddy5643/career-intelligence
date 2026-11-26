@@ -1017,7 +1017,7 @@ timeline
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
         <p>Cynaris Solutions • Full Stack Development Internship • Project 4: CIA Career Intelligence</p>
-        <p class="mt-1">Candidate: Uday Reddy (<code>udayreddy5643</code>) • Branch: <code>feat/cynaris-w8d4-uday-b</code></p>
+        <p class="mt-1">Candidate: Uday Reddy (<code>udayreddy5643</code>) • Branch: <code>feat/cynaris-w8d5-uday-b</code></p>
     </footer>
 
     <!-- Client-Side Controller JavaScript -->

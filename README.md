@@ -2,8 +2,10 @@
 
 **Cynaris Solutions — Full Stack Web Development Internship**  
 **Candidate**: Uday Reddy (`udayreddy5643` / `b.udayreddy5643@gmail.com`)  
-**Milestone**: Week 7 Day 1 (Architecture Design — Career Intelligence CIA Mode + API Contracts)  
-**Branch**: `feat/cynaris-w7d1-uday-b`  
+**Milestone**: Week 7–8 Complete (Modules 1–7, Resume Intelligence, Archetype Report & PDF, ChromaDB Memory, Deployment)  
+**Branch**: `feat/cynaris-w8d5-uday-b`  
+**Deployment Guide**: See [DEPLOYMENT.md](DEPLOYMENT.md)  
+**Live Deployment URL**: _Pending platform connection — deploy via `render.yaml` (Render) or `railway.toml` (Railway) and paste your live `https://<app>.onrender.com` URL here._  
 
 ---
 
@@ -68,9 +70,16 @@ career-intelligence/
 
 ## 🚀 Quick Start & CLI Verification
 
-### 1. Run the Automated Verification Test Suite
+### 1. Run the Automated Verification Test Suites
 ```bash
-docker run --rm -v "${PWD}:/app" -w /app composer:latest php cli_test_cia.php
+docker run --rm -v "${PWD}:/app" -w /app composer:latest sh -c "php cli_test_cia.php && php cli_test_w8d1.php && php cli_test_w8d2.php && php cli_test_w8d3.php && php cli_test_w8d4.php && php cli_test_w8d5.php"
+```
+
+### 2. Run the Production Web Server Locally (Docker)
+```bash
+docker build -t cia-career-intelligence .
+docker run --rm -p 8000:8000 cia-career-intelligence
+# Open http://localhost:8000/candidate/cia
 ```
 
 ### 2. Output
