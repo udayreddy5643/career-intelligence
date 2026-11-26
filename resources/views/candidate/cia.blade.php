@@ -887,6 +887,61 @@ timeline
                     </div>
                 </div>
 
+                <!-- Week 8 Day 3: Career Intelligence Report — Archetype Map + Employability Score -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fas fa-compass text-blue-600"></i>Career Intelligence Report — Archetype Map &amp; Employability
+                            </h2>
+                            <p class="text-xs text-slate-500">6-Archetype Cosine Match (Builder, Analyst, Leader, Innovator, Specialist, Generalist), Employability &amp; AI Readiness Scores, and PDF export.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="runGenerateCareerReport()" id="genCareerReportBtn" class="text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white py-2 px-3.5 rounded-lg shadow-sm transition-all flex items-center gap-1.5">
+                                <i class="fas fa-file-lines"></i>Generate Report
+                            </button>
+                            <button type="button" onclick="exportCareerReportPdf()" class="text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white py-2 px-3.5 rounded-lg shadow-sm transition-all flex items-center gap-1.5">
+                                <i class="fas fa-file-pdf text-rose-400"></i>Export PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3 Core Scores -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+                        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-center">
+                            <span class="text-[10px] font-bold text-blue-700 uppercase block">Employability Score</span>
+                            <span id="reportEmployabilityScore" class="text-2xl font-extrabold text-blue-800">91.0 / 100</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-center">
+                            <span class="text-[10px] font-bold text-indigo-700 uppercase block">AI Readiness Score</span>
+                            <span id="reportAiReadinessScore" class="text-2xl font-extrabold text-indigo-800">97.0 / 100</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-center">
+                            <span class="text-[10px] font-bold text-emerald-700 uppercase block">Primary Archetype</span>
+                            <span id="reportPrimaryArchetype" class="text-xl font-extrabold text-emerald-800">Builder</span>
+                        </div>
+                    </div>
+
+                    <!-- 6 Archetype Match Grid -->
+                    <div id="archetypeScoresGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-4">
+                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs flex justify-between"><span>Builder</span><strong>98.9%</strong></div>
+                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs flex justify-between"><span>Innovator</span><strong>98.6%</strong></div>
+                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs flex justify-between"><span>Generalist</span><strong>98.2%</strong></div>
+                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs flex justify-between"><span>Analyst</span><strong>97.4%</strong></div>
+                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs flex justify-between"><span>Specialist</span><strong>96.8%</strong></div>
+                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs flex justify-between"><span>Leader</span><strong>96.1%</strong></div>
+                    </div>
+
+                    <!-- Narrative Report -->
+                    <div id="careerReportNarrativeBox" class="hidden mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">AI Career Intelligence Narrative (<code>candidate_reports</code>)</h3>
+                            <span id="careerReportProviderBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800"></span>
+                        </div>
+                        <div id="careerReportNarrativeContent" class="prose text-xs text-slate-700 whitespace-pre-line"></div>
+                    </div>
+                </div>
+
                 <!-- CIA Interaction Audit Log (for Lesson Checklist) -->
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
                     <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center justify-between">
@@ -923,7 +978,7 @@ timeline
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
         <p>Cynaris Solutions • Full Stack Development Internship • Project 4: CIA Career Intelligence</p>
-        <p class="mt-1">Candidate: Uday Reddy (<code>udayreddy5643</code>) • Branch: <code>feat/cynaris-w8d2-uday-b</code></p>
+        <p class="mt-1">Candidate: Uday Reddy (<code>udayreddy5643</code>) • Branch: <code>feat/cynaris-w8d3-uday-b</code></p>
     </footer>
 
     <!-- Client-Side Controller JavaScript -->
@@ -1982,6 +2037,62 @@ timeline
 
         function exportReadinessCsv() {
             window.location.href = '/candidate/cia/readiness/export-csv';
+        }
+
+        async function runGenerateCareerReport() {
+            const btn = document.getElementById('genCareerReportBtn');
+            const forceFallback = document.getElementById('forceFallbackToggle')?.checked || false;
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating Report...';
+
+            try {
+                const res = await fetch('/candidate/cia/career/report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        candidate_id: 'CYN-2026-FS-0129',
+                        target_role: 'Full Stack Software Engineer',
+                        force_fallback: forceFallback
+                    })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    document.getElementById('reportEmployabilityScore').textContent = `${data.scores.employability_score} / 100`;
+                    document.getElementById('reportAiReadinessScore').textContent = `${data.scores.ai_readiness_score} / 100`;
+                    document.getElementById('reportPrimaryArchetype').textContent = data.primary_archetype;
+
+                    if (Array.isArray(data.archetype_scores)) {
+                        document.getElementById('archetypeScoresGrid').innerHTML = data.archetype_scores.map(a => `
+                            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs flex justify-between">
+                                <span>${a.archetype}</span><strong>${a.match_score}%</strong>
+                            </div>
+                        `).join('');
+                    }
+
+                    const box = document.getElementById('careerReportNarrativeBox');
+                    const content = document.getElementById('careerReportNarrativeContent');
+                    const badge = document.getElementById('careerReportProviderBadge');
+                    box.classList.remove('hidden');
+                    badge.textContent = `${data.provider} (${data.model})`;
+                    content.innerHTML = window.marked ? window.marked.parse(data.narrative || '') : (data.narrative || '');
+                }
+
+                logInteraction({
+                    provider: data.provider || 'Groq / OpenRouter',
+                    model: data.model || 'llama-3.3-70b-versatile',
+                    mode_name: 'Career Intelligence Report (Archetype + PDF)',
+                    latency_ms: data.latency_ms || 0,
+                    fallback_triggered: data.fallback_triggered || forceFallback
+                }, 'Generate Career Intelligence Report');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        function exportCareerReportPdf() {
+            window.location.href = '/candidate/cia/career/report/pdf?candidate_id=CYN-2026-FS-0129';
         }
 
         // Initialize radar chart on load
