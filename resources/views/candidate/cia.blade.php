@@ -942,6 +942,45 @@ timeline
                     </div>
                 </div>
 
+                <!-- Week 8 Day 4: CIA Memory Layer — ChromaDB Persistent Intern Profile -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fas fa-database text-cyan-600"></i>CIA Memory Layer — ChromaDB Persistent Intern Profile
+                            </h2>
+                            <p class="text-xs text-slate-500">Retains intern milestones &amp; skills in <code>cynaris_intern_memory</code> (384-D vectors) and pairs with <code>cynaris_internship_roles</code>.</p>
+                        </div>
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200">all-MiniLM-L6-v2 (384-D)</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <!-- Store New Memory -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Store Progress / Skill Memory</h3>
+                            <input type="text" id="memoryContentInput" placeholder="e.g. Completed Redis caching & Prometheus metrics..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-cyan-500">
+                            <input type="text" id="memorySkillsInput" placeholder="Skills (comma-separated: Redis, Docker, Prometheus)" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-cyan-500">
+                            <button type="button" onclick="runMemoryUpsert()" id="memoryUpsertBtn" class="w-full text-xs font-bold bg-cyan-600 hover:bg-cyan-700 text-white py-2 px-3 rounded-lg transition-all">
+                                <i class="fas fa-plus-circle mr-1"></i>Persist to ChromaDB Memory
+                            </button>
+                        </div>
+
+                        <!-- Query Persistent Memory -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Reason Over Intern History</h3>
+                            <input type="text" id="memoryQueryInput" value="What AI and backend milestones has the intern completed?" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500">
+                            <button type="button" onclick="runMemoryQuery()" id="memoryQueryBtn" class="w-full text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-3 rounded-lg transition-all">
+                                <i class="fas fa-brain mr-1"></i>Query Memory &amp; Reason
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="memoryResultPanel" class="hidden mt-4 p-4 rounded-xl bg-cyan-50/50 border border-cyan-200 space-y-2">
+                        <div id="memoryReasoningText" class="text-xs text-slate-800 whitespace-pre-line"></div>
+                        <div id="memoryMatchesList" class="space-y-1.5 pt-2 border-t border-cyan-200"></div>
+                    </div>
+                </div>
+
                 <!-- CIA Interaction Audit Log (for Lesson Checklist) -->
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
                     <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center justify-between">
@@ -978,7 +1017,7 @@ timeline
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
         <p>Cynaris Solutions • Full Stack Development Internship • Project 4: CIA Career Intelligence</p>
-        <p class="mt-1">Candidate: Uday Reddy (<code>udayreddy5643</code>) • Branch: <code>feat/cynaris-w8d3-uday-b</code></p>
+        <p class="mt-1">Candidate: Uday Reddy (<code>udayreddy5643</code>) • Branch: <code>feat/cynaris-w8d4-uday-b</code></p>
     </footer>
 
     <!-- Client-Side Controller JavaScript -->
@@ -2093,6 +2132,85 @@ timeline
 
         function exportCareerReportPdf() {
             window.location.href = '/candidate/cia/career/report/pdf?candidate_id=CYN-2026-FS-0129';
+        }
+
+        async function runMemoryUpsert() {
+            const content = document.getElementById('memoryContentInput').value.trim();
+            const skills = document.getElementById('memorySkillsInput').value.trim();
+            if (!content) return;
+
+            const btn = document.getElementById('memoryUpsertBtn');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Persisting...';
+
+            try {
+                const res = await fetch('/candidate/cia/memory/upsert', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        candidate_id: 'CYN-2026-FS-0129',
+                        event_type: 'progress_update',
+                        content,
+                        skills
+                    })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    document.getElementById('memoryContentInput').value = '';
+                    document.getElementById('memorySkillsInput').value = '';
+                    runMemoryQuery();
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        async function runMemoryQuery() {
+            const query = document.getElementById('memoryQueryInput').value.trim();
+            const forceFallback = document.getElementById('forceFallbackToggle')?.checked || false;
+            if (!query) return;
+
+            const btn = document.getElementById('memoryQueryBtn');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Querying...';
+
+            try {
+                const res = await fetch('/candidate/cia/memory/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        candidate_id: 'CYN-2026-FS-0129',
+                        query,
+                        top_k: 4,
+                        force_fallback: forceFallback
+                    })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    const panel = document.getElementById('memoryResultPanel');
+                    panel.classList.remove('hidden');
+                    document.getElementById('memoryReasoningText').textContent = data.ai_reasoning || '';
+                    document.getElementById('memoryMatchesList').innerHTML = (data.retrieved_memories || []).map(m => `
+                        <div class="text-[11px] bg-white p-2 rounded border border-cyan-100 flex justify-between gap-2">
+                            <span><strong>[${m.event_type}]</strong> ${m.content}</span>
+                            <span class="font-mono text-cyan-700 shrink-0">sim=${m.similarity}</span>
+                        </div>
+                    `).join('');
+                }
+                logInteraction({
+                    provider: data.provider || 'ChromaDB + Groq',
+                    model: data.model || 'llama-3.3-70b-versatile',
+                    mode_name: 'CIA Memory Layer (ChromaDB)',
+                    latency_ms: data.latency_ms || 0,
+                    fallback_triggered: data.fallback_triggered || forceFallback
+                }, 'Query Persistent Intern Memory');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
         }
 
         // Initialize radar chart on load
