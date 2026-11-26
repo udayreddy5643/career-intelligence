@@ -21,6 +21,9 @@ if (!class_exists(\App\Services\LearningPathService::class, false) && file_exist
 if (!class_exists(\App\Services\ResumeIntelligenceService::class, false) && file_exists(dirname(__DIR__, 2) . '/../Services/ResumeIntelligenceService.php')) {
     require_once dirname(__DIR__, 2) . '/../Services/ResumeIntelligenceService.php';
 }
+if (!class_exists(\App\Services\ReadinessScoringService::class, false) && file_exists(dirname(__DIR__, 2) . '/../Services/ReadinessScoringService.php')) {
+    require_once dirname(__DIR__, 2) . '/../Services/ReadinessScoringService.php';
+}
 
 use App\Services\CiaService;
 use App\Services\SkillGapRagService;
@@ -28,6 +31,7 @@ use App\Services\CareerAdvisorCrewService;
 use App\Services\InternshipMatchingService;
 use App\Services\LearningPathService;
 use App\Services\ResumeIntelligenceService;
+use App\Services\ReadinessScoringService;
 
 /**
  * CIA Controller — Career Intelligence Agent Web & API Controller
@@ -47,6 +51,7 @@ class CiaController
     protected InternshipMatchingService $internshipMatchingService;
     protected LearningPathService $learningPathService;
     protected ResumeIntelligenceService $resumeIntelligenceService;
+    protected ReadinessScoringService $readinessScoringService;
 
     public function __construct(
         ?CiaService $ciaService = null,
@@ -54,7 +59,8 @@ class CiaController
         ?CareerAdvisorCrewService $careerAdvisorCrewService = null,
         ?InternshipMatchingService $internshipMatchingService = null,
         ?LearningPathService $learningPathService = null,
-        ?ResumeIntelligenceService $resumeIntelligenceService = null
+        ?ResumeIntelligenceService $resumeIntelligenceService = null,
+        ?ReadinessScoringService $readinessScoringService = null
     ) {
         $this->ciaService = $ciaService ?: new CiaService();
         $this->skillGapRagService = $skillGapRagService ?: new SkillGapRagService($this->ciaService);
@@ -62,6 +68,7 @@ class CiaController
         $this->internshipMatchingService = $internshipMatchingService ?: new InternshipMatchingService($this->ciaService);
         $this->learningPathService = $learningPathService ?: new LearningPathService($this->ciaService);
         $this->resumeIntelligenceService = $resumeIntelligenceService ?: new ResumeIntelligenceService();
+        $this->readinessScoringService = $readinessScoringService ?: new ReadinessScoringService($this->ciaService);
     }
 
     /**
@@ -452,5 +459,65 @@ class CiaController
             $forceFallback,
             $simulateBothFail
         );
+    }
+
+    /**
+     * API Contract: Module 6 & 7 — Placement & Interview Readiness Scoring (Student View)
+     * Endpoint: POST /candidate/cia/career/readiness
+     *
+     * @param mixed $request
+     * @return array
+     */
+    public function readinessScore($request = null): array
+    {
+        $data = [];
+        if (is_object($request) && method_exists($request, 'all')) {
+            $data = $request->all();
+        } elseif (is_array($request)) {
+            $data = $request;
+        } else {
+            $rawInput = file_get_contents('php://input');
+            $data = json_decode($rawInput, true) ?: $_POST;
+        }
+
+        $candidateId = $data['candidate_id'] ?? 'CYN-2026-FS-0129';
+        $forceFallback = filter_var($data['force_fallback'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        return $this->readinessScoringService->scoreCandidate($candidateId, $data, $forceFallback);
+    }
+
+    /**
+     * API Contract: Admin View Roster of All Interns with Placement & Interview Scores
+     * Endpoint: GET /candidate/cia/readiness/roster
+     *
+     * @return array
+     */
+    public function readinessRoster(): array
+    {
+        return [
+            'status' => 'success',
+            'interns' => $this->readinessScoringService->getAllInternReadiness(),
+            'timestamp' => date('c'),
+        ];
+    }
+
+    /**
+     * API Contract: Export Admin Readiness Roster as CSV
+     * Endpoint: GET /candidate/cia/readiness/export-csv
+     *
+     * @return mixed
+     */
+    public function exportReadinessCsv()
+    {
+        $csv = $this->readinessScoringService->exportCsv();
+
+        if (function_exists('response')) {
+            return response($csv, 200, [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="intern_readiness_scores.csv"',
+            ]);
+        }
+
+        return $csv;
     }
 }

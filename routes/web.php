@@ -36,6 +36,11 @@ Route::prefix('candidate')->name('candidate.')->group(function () {
 
     // Week 8 Day 1: Module 5 Resume Intelligence (Docling + Groq ATS Scoring)
     Route::post('/cia/career/resume-summary', [CiaController::class, 'resumeSummary'])->name('cia.career.resume-summary');
+
+    // Week 8 Day 2: Module 6 & 7 Placement & Interview Readiness Scores (Student + Admin + CSV)
+    Route::post('/cia/career/readiness', [CiaController::class, 'readinessScore'])->name('cia.career.readiness');
+    Route::get('/cia/readiness/roster', [CiaController::class, 'readinessRoster'])->name('cia.readiness.roster');
+    Route::get('/cia/readiness/export-csv', [CiaController::class, 'exportReadinessCsv'])->name('cia.readiness.export-csv');
 });
 
 /*
@@ -64,4 +69,9 @@ Route::prefix('api/cia')->name('api.cia.')->group(function () {
 
     // Docling + Groq ATS Resume Summary Endpoint
     Route::post('/resume-summary', [CiaController::class, 'resumeSummary'])->name('resume-summary');
+
+    // Placement & Interview Readiness Endpoints
+    Route::post('/readiness', [CiaController::class, 'readinessScore'])->name('readiness');
+    Route::get('/readiness/roster', [CiaController::class, 'readinessRoster'])->name('readiness.roster');
+    Route::get('/readiness/export-csv', [CiaController::class, 'exportReadinessCsv'])->name('readiness.export-csv');
 });

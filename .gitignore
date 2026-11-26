@@ -15,4 +15,5 @@ yarn-error.log
 
 storage/chromadb/*.json
 storage/applicants/*.json
+storage/readiness/*.json
 
